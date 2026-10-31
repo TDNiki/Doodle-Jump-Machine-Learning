@@ -65,6 +65,8 @@ class MenuButton:
         self.hovering = True if self.rect.collidepoint(mouse_pos) else False
    
     def draw(self, screen):
+
+        return
         if not self.hide:
             if self.hovering:
                 screen.blit(self.HOVER_IMAGE, (self.rect.x, self.rect.y)) #blit hover image when hovering 

@@ -19,6 +19,9 @@ from Sprites.monster import Monster
 from Sprites.blackhole import Blackhole
 from Sprites.ufo import UFO
 
+import Assets.sounds as sounds
+
+
 import texture
 
 class Game:
@@ -275,6 +278,7 @@ class Game:
     Drawing functions
     """
     def draw_top(self):
+        return
         self.screen.blit(self.TOP_IMAGE, (0, 0))
 
         score_text = self.score_font.render(str(int(self.player.score)), True, colours.BLACK)
@@ -284,6 +288,7 @@ class Game:
         self.resume_button.draw(self.screen)
         
     def draw_end_game_screen(self):
+        return
         self.draw_top()
 
         score = self.score_font.render(str(int(self.player.score)), True, colours.BLACK)
@@ -348,34 +353,62 @@ class Game:
                 self.play_again_button.handle_events(event)
                 self.main_menu_button.handle_events(event)
     
-    def update(self):
+    def _update_playing_world(self, action=None):
+        self.generate_random_tile()
+        self.generate_random_enemy()
 
+        self.bullets.update()
+
+        if action is None:
+            self.player.update()
+        else:
+            self.player.update(action)
+
+        self.platforms.update()
+        self.monsters.update()
+        self.blackholes.update()
+        self.UFOs.update()
+
+    def step(self, action: int):
+        
+        if action not in (0, 1, 2):
+            raise ValueError()
+
+        if not self.play_game or self.end_game:
+            return
+
+        self._update_playing_world(action)
+        self.frame += 1
+
+    @property
+    def score(self):
+        """Текущий счёт игрока; нужен, например, GameControl."""
+        player = getattr(self, "player", None)
+        return getattr(player, "score", 0) if player is not None else 0
+
+    def update(self):
+        return
         if self.main_menu:
             self.player.update()
             self.platforms.update()
             self.UFOs.update()
-            
+
             self.play_button.update()
             self.options_button.update()
-            if self.options_menu: self.main_menu_button.update()
+            if self.options_menu:
+                self.main_menu_button.update()
 
         elif self.play_game:
- 
-            self.generate_random_tile()
-            self.generate_random_enemy()
-
-            self.bullets.update()
-            self.platforms.update()
-            self.player.update()
-            self.monsters.update()
-            self.blackholes.update()
-            self.UFOs.update()
+            # Обычный игровой режим: Player сам считывает ввод.
+            self._update_playing_world()
 
         elif self.end_game:
             self.play_again_button.update()
             self.main_menu_button.update()
-        
+
     def draw(self):
+
+        return
         self.screen.blit(self.BACKGROUND_IMAGE, (0, 0))
 
         if self.main_menu:
@@ -432,11 +465,35 @@ class Game:
         while self.running:
             self.handle_events()
             self.update()
-            self.draw()
+            # self.draw()
             self.frame += 1
             self.clock.tick(60)
+            
         pygame.quit()
         sys.exit()
+
+    def start_game(self):
+        """Инициализировать новый игровой эпизод."""
+        self.BACKGROUND_IMAGE = pygame.image.load(
+            f"Assets/Images/Backgrounds/Backgrounds/{texture.file_name}.png"
+        )
+
+        # При повторном reset() меню уже может быть очищено.
+        if self.UFOs.sprites() and self.main_menu:
+            self.UFOs.sprites()[0].remove()
+
+        self.initialise_game_weights()
+        self.initialise_game_objects()
+
+        self.main_menu = False
+        self.end_game = False
+        self.play_game = True
+
+        # Звук не должен мешать запуску эпизодов в тестах/RL.
+        try:
+            sounds.button.play()
+        except pygame.error:
+            pass
 
 
 

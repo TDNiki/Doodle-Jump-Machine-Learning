@@ -120,16 +120,19 @@ class Player(pygame.sprite.Sprite):
     UPDATE AND ASSOCIATED UPDATE METHODS BELOW
     ------------------------------------------
     """   
-    def update(self):
+    def update(self, action = 2):
        
         "when the player is sucked into another sprite the player is paused so no other movement but the suck fuction takes place"
-        if not self.paused: 
-            self.update_movement()
+        if not self.paused:
+            self.update_movement(action) 
             self.update_position_based_on_gravity()
+            self.update_rect()
+            
+
             self.update_directional_image()
             self.update_score()
             self.update_spawning_properties()
-            
+
             self.fall_check()
             self.y_boundary_check()
             self.x_boundary_check()
@@ -141,7 +144,7 @@ class Player(pygame.sprite.Sprite):
         elif self.suction_object_collision:
             self.suck_player_to_center_of_object()
         
-    def update_movement(self):
+    def update_movement(self, action):
         """
         This function updates the movement of the player based on what key they input.
         For example if the user pressed <- the player moves left
@@ -155,17 +158,14 @@ class Player(pygame.sprite.Sprite):
 
         This function however handles any key that is held continuously whereas the handling_events function only handles a single event 
         """
-        if self.handling_events and not self.dead:
-            keys = pygame.key.get_pressed()
-            mouse_buttons = pygame.mouse.get_pressed()
-            
-            if keys[K_LEFT]:
-                self.move_left()
-            if keys[K_RIGHT]:
-                self.move_right()
-            if (keys[K_SPACE] or keys[K_UP] or mouse_buttons[0]) and not self.is_flying():
-                #We do not want to shoot continusly otherwise the player could just continuously hold it
-                self.prior_image = self.image = self.shoot_image 
+        if self.game.player.dead or self.game.player.paused: return
+        if action == 0:
+            self.game.player.move_left()
+        elif action == 1:
+            self.game.player.move_right()
+        elif action == 2 or action is None:
+            self.left = False
+            self.right = False
     def update_position_based_on_gravity(self):
         """
         This function updates the player based upon gravity
@@ -352,6 +352,8 @@ class Player(pygame.sprite.Sprite):
     ------------------------------------------
     """  
     def draw(self, screen):
+
+        return
  
         if self.draw_player:
             screen.blit(self.image, self.rect)
