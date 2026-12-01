@@ -1,8 +1,6 @@
-from Buttons import play
+
 from game import Game
 
-import threading
-import time
 
 class GameControl():
 
