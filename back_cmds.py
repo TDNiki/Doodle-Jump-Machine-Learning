@@ -102,16 +102,16 @@ class GameControl():
 
         return state if state else None
 
-control = GameControl()
-state = control.reset()
+if __name__ == '__main__':
+    control = GameControl()
+    state = control.reset()
 
-while True:
-    action = 1
+    while True:
+        action = 1
 
-    state, reward, terminated, truncated, info = control.step(action)
+        state, reward, terminated, truncated, info = control.step(action)
 
-    print(state, reward, info)
+        print(state, reward, info)
 
-    if terminated or truncated:
-        break
-
+        if terminated or truncated:
+            break
