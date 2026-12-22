@@ -166,7 +166,9 @@ class Game:
         """
         while Tile.total <= self.max_tile_number:
             tile = random.choices(population=self.tile_objects, weights=self.tile_weights)[0]
-            self.generate_n_tiles(top=True, tile_type=tile)
+            if not self.generate_n_tiles(top=True, tile_type=tile):
+                # Нет места даже в соседних секторах. Повторим на следующем кадре.
+                break
 
     def generate_random_enemy(self):
         """
@@ -213,8 +215,8 @@ class Game:
                     return ((0, 320),   (450, 900))
                 case "Q4":
                     return ((320, 640), (450, 900))
-        def get_random_quadrant_coordinates():
-            current_quadrant = self.quadrants[self.quadrant_idx % 4]
+        def get_random_quadrant_coordinates(offset):
+            current_quadrant = self.quadrants[(self.quadrant_idx + offset) % 4]
             x_range, y_range = get_quadrant_range(current_quadrant)
             x_lower, x_higher = x_range
             y_lower, y_higher = y_range
@@ -246,24 +248,31 @@ class Game:
         
             return (x, y)
 
+        attempts_per_quadrant = 100
         for _ in range(n):
-            valid = False
-            while not valid:
-                valid = True
-                x, y = get_random_quadrant_coordinates() if top else (randint(65, self.SCREEN_WIDTH-65), randint(-450, self.SCREEN_HEIGHT-25)) 
+            obstacles = self.platforms.sprites() + self.all_enemies
+            for attempt in range(attempts_per_quadrant * len(self.quadrants)):
+                if top:
+                    x, y = get_random_quadrant_coordinates(attempt // attempts_per_quadrant)
+                else:
+                    x, y = randint(65, self.SCREEN_WIDTH-65), randint(-450, self.SCREEN_HEIGHT-25)
                 new_platform = pygame.Rect(x, y, 60, 20)
                 center1 = new_platform.center
 
-                for sprite in (self.platforms.sprites() + self.all_enemies):
+                for sprite in obstacles:
                     center2 = sprite.rect.center
                     distance = sqrt((center1[0] - center2[0]) ** 2 + (center1[1] - center2[1]) ** 2)
 
                     if new_platform.colliderect(sprite.rect) or distance < 120:
-                        valid = False
                         break
+                else:
+                    break
+            else:
+                return False
 
             tile_type(self, x, y)
             self.quadrant_idx += 1
+        return True
 
 
     def clear_all_sprites(self):
@@ -278,7 +287,6 @@ class Game:
     Drawing functions
     """
     def draw_top(self):
-        return
         self.screen.blit(self.TOP_IMAGE, (0, 0))
 
         score_text = self.score_font.render(str(int(self.player.score)), True, colours.BLACK)
@@ -407,8 +415,6 @@ class Game:
             self.main_menu_button.update()
 
     def draw(self):
-
-        return
         self.screen.blit(self.BACKGROUND_IMAGE, (0, 0))
 
         if self.main_menu:

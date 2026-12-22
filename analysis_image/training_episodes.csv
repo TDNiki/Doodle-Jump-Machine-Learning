@@ -1,0 +1,6 @@
+﻿episode,score,steps,epsilon,states,end_reason
+1,6283.4,2045,1.0,113,death
+2,13403.4,3000,0.99,130,step_limit
+3,9224.0,2434,0.9801,137,death
+4,1295.6,545,0.970299,139,death
+5,1774.8,1020,0.96059601,143,death

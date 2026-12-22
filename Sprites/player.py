@@ -352,8 +352,6 @@ class Player(pygame.sprite.Sprite):
     ------------------------------------------
     """  
     def draw(self, screen):
-
-        return
  
         if self.draw_player:
             screen.blit(self.image, self.rect)

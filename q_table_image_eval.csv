@@ -1,0 +1,3 @@
+episode,seed,steps,total_steps,score,mean_score_20,best_score,reward,epsilon,states,end_reason,left,right,stay,seconds,max_steps
+1,1000000,3000,3000,13409.4,13409.4,13409.4,13409.4,0.0,143,step_limit,1013,593,1394,7.389263,3000
+2,1000001,580,3580,498.6,6954.0,13409.4,498.6,0.0,143,death,193,131,256,1.321524,3000
